@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Zhe Hu · 页面脚本（整站只加载这一个脚本）
-   - 昼夜切换（代替 Material 的整包脚本；首次显示的昼夜由顶栏里的小脚本先定好）
-   - 浏览器地址栏颜色跟随昼夜主题
+   Zhe Hu · 页面脚本（整站只有这一个脚本；构建时去掉注释、直接写进页面末尾）
+   - 昼夜切换按钮（首次显示的昼夜由 main.html 里 <head> 中的小脚本先定好）
+   - 浏览器地址栏颜色跟随昼夜
    - 左栏的邮箱地址
    - 顶栏：滚动后底部出现细线；当前所在的一节在导航里标出来
    页面没有动画；左栏的「滚动时固定」只用 CSS（position: sticky）。
@@ -9,56 +9,57 @@
 (function () {
   "use strict";
 
-  var body = document.body;
   var root = document.documentElement;
-
-  /* ---------- 昼夜切换 ---------- */
-  var palette = document.querySelector('[data-md-component="palette"]');
-  if (palette) {
-    var options = Array.prototype.slice.call(palette.querySelectorAll(".md-option"));
-    palette.addEventListener("change", function (e) {
-      var input = e.target;
-      if (!input.checked || options.indexOf(input) < 0) return;
-      // 切换的一瞬间关掉过渡，颜色一次换好
-      root.setAttribute("data-zh-switching", "");
-      var color = {};
-      ["media", "scheme", "primary", "accent"].forEach(function (k) {
-        var v = input.getAttribute("data-md-color-" + k);
-        color[k] = v;
-        if (v) body.setAttribute("data-md-color-" + k, v);
-      });
-      // 只显示「切到另一种」的那个按钮
-      options.forEach(function (o) {
-        var label = o.nextElementSibling;
-        if (label && label.tagName === "LABEL") label.hidden = o !== input;
-      });
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { root.removeAttribute("data-zh-switching"); });
-      });
-      // 记住选择（格式与 Material 相同，以前保存的选择照样有效）；浏览器禁止本地存储时只是记不住，切换照常
-      try {
-        if (window.__md_set) window.__md_set("__palette", { index: options.indexOf(input), color: color });
-      } catch (err) {}
-    });
-  }
 
   /* ---------- 地址栏颜色（theme-color）跟随页面底色 ---------- */
   function syncMeta() {
-    var bg = getComputedStyle(body).getPropertyValue("--zh-bg").trim();
-    if (!bg) return;
+    var bg = getComputedStyle(root).getPropertyValue("--zh-bg").trim();
     var metas = document.querySelectorAll('meta[name="theme-color"]');
-    if (!metas.length) {
-      var m = document.createElement("meta");
-      m.name = "theme-color";
-      document.head.appendChild(m);
-      metas = [m];
-    }
-    Array.prototype.forEach.call(metas, function (m) { m.content = bg; });
+    for (var i = 0; bg && i < metas.length; i++) metas[i].content = bg;
   }
-  new MutationObserver(function () { setTimeout(syncMeta, 0); })
-    .observe(body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
-  syncMeta();
-  window.addEventListener("load", syncMeta);
+
+  /* ---------- 昼夜切换 ---------- */
+  // window.__zh 来自 <head> 里的小脚本：p = mkdocs.yml 的 theme.palette（scheme、media、name），
+  // k = 本地存储的键名，saved = 访客是否自己选过
+  var zh = window.__zh, toggle = document.getElementById("zh-toggle");
+  function activeIndex() {
+    var scheme = root.getAttribute("data-md-color-scheme");
+    for (var i = 0; i < zh.p.length; i++) if (zh.p[i].scheme === scheme) return i;
+    return 0;
+  }
+  // 按钮的提示文字是当前配色的 toggle.name，也就是「点了会切到哪一种」
+  function label() {
+    var name = zh.p[activeIndex()].name;
+    if (name) { toggle.title = name; toggle.setAttribute("aria-label", name); }
+  }
+  function apply(i) {
+    // 切换的一瞬间关掉过渡，颜色一次换好
+    root.setAttribute("data-zh-switching", "");
+    root.setAttribute("data-md-color-scheme", zh.p[i].scheme);
+    label();
+    syncMeta();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { root.removeAttribute("data-zh-switching"); });
+    });
+  }
+  if (zh && zh.p.length > 1 && toggle) {
+    label();
+    toggle.addEventListener("click", function () {
+      var i = (activeIndex() + 1) % zh.p.length, o = zh.p[i];
+      apply(i);
+      zh.saved = true;
+      // 记住选择（格式与以前的 Material 主题相同）；浏览器禁止本地存储时只是记不住，切换照常
+      try { localStorage.setItem(zh.k, JSON.stringify({ index: i, color: { media: o.media, scheme: o.scheme } })); } catch (e) {}
+    });
+    // 访客没自己选过时跟随系统：页面开着的时候系统切换了昼夜（比如傍晚自动变深色），页面也跟着变
+    zh.p.forEach(function (o, i) {
+      if (!o.media || !window.matchMedia) return;
+      var query = matchMedia(o.media);
+      var follow = function () { if (query.matches && !zh.saved && activeIndex() !== i) apply(i); };
+      if (query.addEventListener) query.addEventListener("change", follow);
+      else if (query.addListener) query.addListener(follow);
+    });
+  }
 
   /* ---------- 邮箱：地址在这里拼出来，页面源码里不出现完整地址 ---------- */
   var mail = document.getElementById("zh-mail");
@@ -83,7 +84,7 @@
     // 刚点过导航时标点的那一项（页面很短、滚不到那一节时也能标对）
     var current = -1, line = window.innerHeight * 0.3;
     sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) current = i; });
-    if (y > 2 && y + window.innerHeight >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+    if (y > 2 && y + window.innerHeight >= root.scrollHeight - 2) current = sections.length - 1;
     if (y <= 2 && sections.length) current = 0;
     if (clicked >= 0) current = clicked;
     links.forEach(function (a, i) {

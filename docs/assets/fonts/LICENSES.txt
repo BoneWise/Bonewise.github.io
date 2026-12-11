@@ -1,6 +1,7 @@
 Web fonts used by this site (subset to the characters the site needs).
   inter-400-700.woff2        Inter, Latin subset, weight axis limited to 400-700
-  zh-serif-600.woff2         Modified version of Source Serif 4: single weight (600), Latin subset.
+  zh-serif-600.woff2         Modified version of Source Serif 4: single weight (600), Latin subset,
+                             OpenType features limited to liga, kern and ccmp.
                              Renamed "ZH Serif" because "Source" is a Reserved Font Name.
   shippori-mincho-name.woff2 Shippori Mincho B1 Bold, subset to the two characters of the name
 All are licensed under the SIL Open Font License 1.1.

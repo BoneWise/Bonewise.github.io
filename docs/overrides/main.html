@@ -1,65 +1,98 @@
 {#-
-  全站模板（在 Material 基础模板上扩展）。整站只有一页：
+  全站页面模板。网站不使用现成主题（mkdocs.yml 里 theme.name 为 null），页面结构全在这里：
+  - 顶栏：partials/header.html（页内导航的锚点在 docs/index.md 开头的 zh_nav）
   - 左栏个人信息（滚动时固定）：partials/zh-profile.html
-  - 顶栏：partials/header.html（页内导航的锚点在 docs/index.md 开头）
   - 右栏各节（About Me、Research、Education）：docs/index.md
-  - 页面右下角的人物小图：partials/footer.html
-  为了加载快，这里不用 Material 的样式和脚本（页面只用到其中极少一部分）：
-  需要的基础样式在 assets/stylesheets/zh-theme.css，昼夜切换等在 assets/javascripts/zh-theme.js。
+  - 页脚和页面右下角的人物小图：partials/footer.html
+  样式在 assets/stylesheets/zh-theme.css，脚本在 assets/javascripts/zh-theme.js。构建时 hooks/inline_assets.py
+  会去掉两者的注释、直接写进页面（访客少两次请求，首屏不用等外部样式表）；没有这个 hook 时，
+  下面的 <link> 和 <script src> 照常从外部加载。
+  模板里的说明都写在 Jinja 注释里，不会出现在网页源码里。
 -#}
-{% extends "base.html" %}
-
-{#- 页面头部信息：页面描述写在 docs/index.md 开头的 description -#}
-{% block site_meta %}
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  {% if page and page.meta and page.meta.description %}
-    <meta name="description" content="{{ page.meta.description }}">
-  {% elif config.site_description %}
-    <meta name="description" content="{{ config.site_description }}">
-  {% endif %}
-  {% if config.site_author %}
-    <meta name="author" content="{{ config.site_author }}">
-  {% endif %}
-  {% if page and page.canonical_url %}
-    <link rel="canonical" href="{{ page.canonical_url }}">
-  {% endif %}
-  <link rel="icon" href="{{ config.theme.favicon | url }}" type="image/svg+xml">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0e0c18" media="(prefers-color-scheme: dark)">
-{% endblock %}
-
-{#- 不加载 Material 的整包样式（基础部分已写进 zh-theme.css） -#}
-{% block styles %}{% endblock %}
-
-{% block extrahead %}
-  <link rel="preload" href="{{ 'assets/fonts/inter-400-700.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ 'assets/fonts/zh-serif-600.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ 'assets/fonts/shippori-mincho-name.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-{% endblock %}
-
-{#- 不需要 Material 的侧边导航和目录 -#}
-{% block site_nav %}{% endblock %}
-
-{% block container %}
-  <div class="zh-layout">
-    <aside class="zh-aside" aria-label="Profile">
-      {% include "partials/zh-profile.html" %}
-    </aside>
-    <div class="md-content zh-main" data-md-component="content">
-      <article class="md-content__inner md-typeset">
-        {% block content %}
-          {{ page.content }}
-        {% endblock %}
-      </article>
-    </div>
-  </div>
-{% endblock %}
-
-{#- 不加载 Material 的整包脚本和它的配置，只加载本站自己的 zh-theme.js -#}
-{% block config %}{% endblock %}
-{% block scripts %}
-  {% for script in config.extra_javascript %}
-    {{ script | script_tag }}
-  {% endfor %}
-{% endblock %}
+{%- set zh_palette = [] -%}
+{%- for o in config.theme.palette or [] -%}
+  {%- set _ = zh_palette.append({"scheme": o.scheme or "default", "media": o.media or "", "name": (o.toggle.name if o.toggle else "")}) -%}
+{%- endfor -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page and page.meta and page.meta.title %}{{ page.meta.title }} - {% endif %}{{ config.site_name }}</title>
+{%- if page and page.meta and page.meta.description %}
+<meta name="description" content="{{ page.meta.description }}">
+{%- elif config.site_description %}
+<meta name="description" content="{{ config.site_description }}">
+{%- endif %}
+{%- if config.site_author %}
+<meta name="author" content="{{ config.site_author }}">
+{%- endif %}
+{%- if page and page.canonical_url %}
+<link rel="canonical" href="{{ page.canonical_url }}">
+{%- endif %}
+<link rel="icon" href="{{ config.theme.favicon | url }}" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0c18" media="(prefers-color-scheme: dark)">
+{#- 三个字体都是首屏就要用的，先开始下载 #}
+<link rel="preload" href="{{ 'assets/fonts/inter-400-700.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ 'assets/fonts/zh-serif-600.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ 'assets/fonts/shippori-mincho-name.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+{%- for path in config.extra_css %}
+<link rel="stylesheet" href="{{ path | url }}">
+{%- endfor %}
+{#- 在页面第一次绘制前定下昼夜，写在 <html> 的 data-md-color-scheme 上：用上次保存的选择，没有就跟随系统，
+    所以不会先闪一下另一种配色；顺带把地址栏颜色（theme-color）设成页面底色。
+    保存的键名和格式与以前的 Material 主题相同，访客以前选过的昼夜照样有效。
+    window.__zh 留给 zh-theme.js 用：p = mkdocs.yml 的 theme.palette，k = 本地存储的键名，saved = 访客是否自己选过。
+    脚本出错或被禁用时 <html> 上没有这个属性，页面按昼的配色显示，切换按钮隐藏（见 zh-theme.css）。 #}
+<script>
+(function () {
+  try {
+    var d = document.documentElement, p = {{ zh_palette | tojson }}, s = null, i, j = -1, z, bg, m;
+    z = window.__zh = { p: p, k: new URL({{ base_url | tojson }}, location).pathname + ".__palette", saved: false };
+    try { s = JSON.parse(localStorage.getItem(z.k)); } catch (e) {}
+    for (i = 0; s && s.color && j < 0 && i < p.length; i++) if (p[i].scheme === s.color.scheme) j = i;
+    if (j < 0 && s && s.index === (s.index | 0) && p[s.index]) j = s.index;
+    z.saved = j >= 0;
+    for (i = 0; j < 0 && i < p.length; i++) if (p[i].media && matchMedia(p[i].media).matches) j = i;
+    if (!p.length) return;
+    d.setAttribute("data-md-color-scheme", p[j < 0 ? 0 : j].scheme);
+    bg = getComputedStyle(d).getPropertyValue("--zh-bg").trim();
+    m = document.querySelectorAll('meta[name="theme-color"]');
+    for (i = 0; bg && i < m.length; i++) m[i].content = bg;
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+{%- block header %}
+{% include "partials/header.html" %}
+{%- endblock %}
+<div class="md-container">
+<main class="md-main">
+<div class="md-main__inner md-grid">
+{%- block container %}
+<div class="zh-layout">
+<aside class="zh-aside" aria-label="Profile">
+{% include "partials/zh-profile.html" %}
+</aside>
+<div class="md-content zh-main">
+<article class="md-content__inner md-typeset">
+{%- block content %}
+{{ page.content }}
+{%- endblock %}
+</article>
+</div>
+</div>
+{%- endblock %}
+</div>
+</main>
+{%- block footer %}
+{% include "partials/footer.html" %}
+{%- endblock %}
+</div>
+{%- for script in config.extra_javascript %}
+{{ script | script_tag }}
+{%- endfor %}
+</body>
+</html>

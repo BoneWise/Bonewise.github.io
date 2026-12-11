@@ -1,0 +1,5 @@
+{#- 给搜索引擎看的说明：全站都可以收录，站点地图在这里。地址由 mkdocs.yml 的 site_url 生成。 -#}
+User-agent: *
+Disallow:
+
+Sitemap: {{ config.site_url }}sitemap.xml
