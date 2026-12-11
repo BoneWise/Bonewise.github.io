@@ -1,18 +1,20 @@
 ---
-# 右栏最上面的三行字（小字、标题、补充说明）
-zh_eyebrow: [NeuroAI, Computational Neuroscience]
-zh_headline: Understanding the brain through computational approaches.
-zh_sub: Main focus on NeuroAI, with a growing interest in brain–computer interfaces.
-# 右上角导航的锚点：id 对应下面各 <section> 的 id。新增一节时在这里加一行。
+# 顶栏的页内导航：id 对应下面各 <section> 的 id，顺序就是导航里的顺序。新增一节时在这里加一行。
 zh_nav:
-  - { title: Research, id: research }
   - { title: About, id: about }
+  - { title: Research, id: research }
+  - { title: Education, id: education }
 ---
 
 <!--
   整站只有这一页。下面每个 <section class="zh-section"> 是右栏的一节，文字可直接修改。
-  左栏的个人信息（姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
+  左栏的个人信息（头像、姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
 -->
+
+<section class="zh-section zh-section--first" id="about" markdown="0">
+  <h2 class="zh-title">About Me</h2>
+  <p class="zh-lead">I'm passionate about understanding the brain through computational approaches, with a main focus on NeuroAI and a growing interest in brain–computer interfaces.</p>
+</section>
 
 <section class="zh-section" id="research" markdown="0">
   <h2 class="zh-title">Research</h2>
@@ -35,9 +37,8 @@ zh_nav:
   </ul>
 </section>
 
-<section class="zh-section" id="about" markdown="0">
-  <h2 class="zh-title">About</h2>
-  <p class="zh-label">Education</p>
+<section class="zh-section" id="education" markdown="0">
+  <h2 class="zh-title">Education</h2>
   <ul class="zh-rows">
     <li>
       <h3 class="zh-row__name">M2 in Neuroscience (Current)</h3>
@@ -47,14 +48,5 @@ zh_nav:
       <h3 class="zh-row__name">B.Eng. in Software Engineering</h3>
       <p class="zh-row__meta"><span class="zh-row__label">2020–2024</span>Henan University, China</p>
     </li>
-  </ul>
-  <p class="zh-label">Skills</p>
-  <ul class="zh-inline">
-    <li>Machine Learning</li>
-    <li>Deep Learning</li>
-    <li>fMRI Analysis</li>
-    <li>Representational Similarity Analysis</li>
-    <li>Computational Modeling</li>
-    <li>Python Programming</li>
   </ul>
 </section>

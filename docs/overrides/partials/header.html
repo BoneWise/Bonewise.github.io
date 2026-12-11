@@ -1,17 +1,26 @@
 {#-
-  顶栏（替换 Material 默认页头）：右侧是页内锚点和昼夜切换，没有别的东西。
-  锚点列表在 docs/index.md 开头的 zh_nav。
+  顶栏：左边是「哲」字印章和名字（点击回到顶部），右边是页内导航、Notes（阅读笔记，站外链接）和昼夜切换。
+  - 页内导航的锚点在 docs/index.md 开头的 zh_nav（其他页面用下面这里的默认值）
+  - Notes 的链接在 mkdocs.yml 的 extra.zh.notes
+  - 滚动时当前所在的一节会在导航里标出来（zh-theme.js）
 -#}
+{% set zh = config.extra.zh or {} %}
 {% set meta = page.meta if page and page.meta else {} %}
+{% set home = "" if page and page.is_homepage else (nav.homepage.url | url) %}
+{% set items = meta.zh_nav or [{"title": "About", "id": "about"}, {"title": "Research", "id": "research"}, {"title": "Education", "id": "education"}] %}
 <header class="md-header zh-header" data-md-component="header">
   <nav class="md-header__inner md-grid zh-header__inner" aria-label="{{ lang.t('header') }}">
+    <a href="{{ home or '#' }}" class="zh-brand">
+      <span class="zh-seal zh-brand__seal" aria-hidden="true"><span>哲</span></span>
+      <span class="zh-brand__name">Zhe Hu</span>
+    </a>
     <ul class="zh-nav">
-      {% if meta.zh_nav %}
-        {% for item in meta.zh_nav %}
-          <li><a href="#{{ item.id }}" class="zh-nav__link">{{ item.title }}</a></li>
-        {% endfor %}
-      {% else %}
-        <li><a href="{{ nav.homepage.url | url }}" class="zh-nav__link">Home</a></li>
+      {#- 第一项（页面最上面那一节）在很窄的手机上会省掉：点印章同样回到顶部 -#}
+      {% for item in items %}
+        <li{% if loop.first %} class="zh-nav__first"{% endif %}><a href="{{ home }}#{{ item.id }}" class="zh-nav__link">{{ item.title }}</a></li>
+      {% endfor %}
+      {% if zh.notes %}
+        <li><a href="{{ zh.notes }}" class="zh-nav__link zh-nav__link--ext" target="_blank" rel="noopener noreferrer">Notes</a></li>
       {% endif %}
     </ul>
     <div class="zh-header__tools">
