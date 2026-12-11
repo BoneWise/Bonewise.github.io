@@ -8,7 +8,7 @@
 {%- set meta = page.meta if page and page.meta else {} -%}
 {#- 首页上导航只写锚点（#about）；其他页面（如 404）指回首页（/#about） -#}
 {%- set home = "" if page and page.is_homepage else (base_url.rstrip("/") ~ "/") -%}
-{%- set items = meta.zh_nav or [{"title": "About", "id": "about"}, {"title": "Research", "id": "research"}, {"title": "Education", "id": "education"}] -%}
+{%- set items = meta.zh_nav or [{"title": "About", "id": "about"}, {"title": "Research", "id": "research"}] -%}
 {%- set palette = config.theme.palette or [] -%}
 <header class="md-header zh-header">
 <nav class="md-header__inner md-grid zh-header__inner" aria-label="Header">

@@ -2,7 +2,7 @@
   全站页面模板。网站不使用现成主题（mkdocs.yml 里 theme.name 为 null），页面结构全在这里：
   - 顶栏：partials/header.html（页内导航的锚点在 docs/index.md 开头的 zh_nav）
   - 左栏个人信息（滚动时固定）：partials/zh-profile.html
-  - 右栏各节（About Me、Research、Education）：docs/index.md
+  - 右栏各节（About Me，其中含 Education；Research）：docs/index.md
   - 页脚和页面右下角的人物小图：partials/footer.html
   样式在 assets/stylesheets/zh-theme.css，脚本在 assets/javascripts/zh-theme.js。构建时 hooks/inline_assets.py
   会去掉两者的注释、直接写进页面（访客少两次请求，首屏不用等外部样式表）；没有这个 hook 时，
