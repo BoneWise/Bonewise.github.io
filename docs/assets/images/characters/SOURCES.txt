@@ -29,6 +29,5 @@ figures (about / research / contact), the portraits/ icons and the gear motif we
 from the site; their source entries are in this file's git history (commit 3ff0dda).
 The two remaining figures are shown small, cropped to the upper body with CSS.
 
-kuon.png, homura.png, kuon-portrait.png, homura-portrait.png are the previous
-versions. They are listed in exclude_docs in mkdocs.yml and no longer published;
-they can be deleted.
+The previous versions (kuon.png, homura.png, kuon-portrait.png, homura-portrait.png)
+were deleted on 2026-12-11; banner/kuon-home.webp was resized to 420 px wide.

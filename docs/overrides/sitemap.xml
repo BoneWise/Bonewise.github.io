@@ -1,0 +1,12 @@
+{#-
+  站点地图：只列首页。/cv/、/pubs/、/contact/ 只是旧地址的跳转页，不该出现在这里。
+-#}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for file in pages if file.page and file.page.is_homepage %}
+    <url>
+         <loc>{{ (file.page.canonical_url or file.page.abs_url)|e }}</loc>
+         {% if file.page.update_date %}<lastmod>{{ file.page.update_date }}</lastmod>{% endif %}
+    </url>
+{%- endfor %}
+</urlset>

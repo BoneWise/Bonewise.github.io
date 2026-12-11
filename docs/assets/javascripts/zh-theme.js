@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Zhe Hu · 页面脚本（只有三件小事）
+   Zhe Hu · 页面脚本（整站只加载这一个脚本）
+   - 昼夜切换（代替 Material 的整包脚本；首次显示的昼夜由顶栏里的小脚本先定好）
    - 浏览器地址栏颜色跟随昼夜主题
    - 左栏的邮箱地址
    - 顶栏：滚动后底部出现细线；当前所在的一节在导航里标出来
@@ -9,6 +10,37 @@
   "use strict";
 
   var body = document.body;
+  var root = document.documentElement;
+
+  /* ---------- 昼夜切换 ---------- */
+  var palette = document.querySelector('[data-md-component="palette"]');
+  if (palette) {
+    var options = Array.prototype.slice.call(palette.querySelectorAll(".md-option"));
+    palette.addEventListener("change", function (e) {
+      var input = e.target;
+      if (!input.checked || options.indexOf(input) < 0) return;
+      // 切换的一瞬间关掉过渡，颜色一次换好
+      root.setAttribute("data-zh-switching", "");
+      var color = {};
+      ["media", "scheme", "primary", "accent"].forEach(function (k) {
+        var v = input.getAttribute("data-md-color-" + k);
+        color[k] = v;
+        if (v) body.setAttribute("data-md-color-" + k, v);
+      });
+      // 只显示「切到另一种」的那个按钮
+      options.forEach(function (o) {
+        var label = o.nextElementSibling;
+        if (label && label.tagName === "LABEL") label.hidden = o !== input;
+      });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { root.removeAttribute("data-zh-switching"); });
+      });
+      // 记住选择（格式与 Material 相同，以前保存的选择照样有效）；浏览器禁止本地存储时只是记不住，切换照常
+      try {
+        if (window.__md_set) window.__md_set("__palette", { index: options.indexOf(input), color: color });
+      } catch (err) {}
+    });
+  }
 
   /* ---------- 地址栏颜色（theme-color）跟随页面底色 ---------- */
   function syncMeta() {
@@ -59,12 +91,23 @@
       if (i === current) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
     });
   }
+  function indexOfHash(hash) {
+    for (var i = 0; i < links.length; i++) if (links[i].getAttribute("href") === hash) return i;
+    return -1;
+  }
   links.forEach(function (a, i) {
     a.addEventListener("click", function () { clicked = i; update(); });
   });
-  // 自己动手滚动后，改回按位置判断
-  ["wheel", "touchmove", "keydown"].forEach(function (type) {
+  // 从旧地址（/cv/、/pubs/ 等）跳过来、带着 #research 这类锚点打开时，和点了导航一样标出那一项
+  clicked = indexOfHash(location.hash);
+  // 自己动手滚动（滚轮、触摸、键盘、按住滚动条）后，改回按位置判断
+  ["wheel", "touchmove", "keydown", "pointerdown"].forEach(function (type) {
     window.addEventListener(type, function () { clicked = -1; }, { passive: true });
+  });
+  // 浏览器「后退/前进」换了锚点时，改标新的那一项（没有对应项就按位置判断）
+  window.addEventListener("hashchange", function () {
+    if (clicked < 0 || links[clicked].getAttribute("href") !== location.hash) clicked = indexOfHash(location.hash);
+    update();
   });
   window.addEventListener("scroll", function () {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }

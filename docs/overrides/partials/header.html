@@ -1,32 +1,53 @@
 {#-
-  顶栏：左边是「哲」字印章和名字（点击回到顶部），右边是页内导航、Notes（阅读笔记，站外链接）和昼夜切换。
+  顶栏：左边是名字（点击回到顶部），右边是页内导航和昼夜切换。
   - 页内导航的锚点在 docs/index.md 开头的 zh_nav（其他页面用下面这里的默认值）
-  - Notes 的链接在 mkdocs.yml 的 extra.zh.notes
   - 滚动时当前所在的一节会在导航里标出来（zh-theme.js）
 -#}
-{% set zh = config.extra.zh or {} %}
 {% set meta = page.meta if page and page.meta else {} %}
-{% set home = "" if page and page.is_homepage else (nav.homepage.url | url) %}
+{#- 首页上导航只写锚点（#about）；其他页面（如 404）指回首页（/#about） -#}
+{% set home = "" if page and page.is_homepage else (base_url.rstrip("/") ~ "/") %}
 {% set items = meta.zh_nav or [{"title": "About", "id": "about"}, {"title": "Research", "id": "research"}, {"title": "Education", "id": "education"}] %}
 <header class="md-header zh-header" data-md-component="header">
   <nav class="md-header__inner md-grid zh-header__inner" aria-label="{{ lang.t('header') }}">
-    <a href="{{ home or '#' }}" class="zh-brand">
-      <span class="zh-seal zh-brand__seal" aria-hidden="true"><span>哲</span></span>
-      <span class="zh-brand__name">Zhe Hu</span>
-    </a>
+    <a href="{{ home or '#' }}" class="zh-brand">Zhe Hu</a>
     <ul class="zh-nav">
-      {#- 第一项（页面最上面那一节）在很窄的手机上会省掉：点印章同样回到顶部 -#}
       {% for item in items %}
-        <li{% if loop.first %} class="zh-nav__first"{% endif %}><a href="{{ home }}#{{ item.id }}" class="zh-nav__link">{{ item.title }}</a></li>
+        <li><a href="{{ home }}#{{ item.id }}" class="zh-nav__link">{{ item.title }}</a></li>
       {% endfor %}
-      {% if zh.notes %}
-        <li><a href="{{ zh.notes }}" class="zh-nav__link zh-nav__link--ext" target="_blank" rel="noopener noreferrer">Notes</a></li>
-      {% endif %}
     </ul>
     <div class="zh-header__tools">
       {% if config.theme.palette and not config.theme.palette is mapping %}
         {% include "partials/palette.html" %}
-        {% include "partials/javascripts/palette.html" %}
+        {#- 在页面第一次绘制前定下昼夜：用上次保存的选择，没有就跟随系统。
+            这样不会先闪一下另一种配色。点击切换由 zh-theme.js 处理。 -#}
+        <script>
+          (function () {
+            try {
+              var inputs = document.querySelectorAll('[data-md-component="palette"] .md-option'), pick = null, saved = null, i;
+              // 浏览器禁止本地存储时，读取会出错；这时当作没有保存过，跟随系统
+              try { saved = window.__md_get && __md_get("__palette"); } catch (e) {}
+              // 先按保存的配色名找（以后调整了配色顺序也不会弄反），找不到再按序号
+              for (i = 0; saved && saved.color && !pick && i < inputs.length; i++) {
+                if (inputs[i].getAttribute("data-md-color-scheme") === saved.color.scheme) pick = inputs[i];
+              }
+              if (!pick && saved && inputs[saved.index]) pick = inputs[saved.index];
+              for (i = 0; !pick && i < inputs.length; i++) {
+                if (matchMedia(inputs[i].getAttribute("data-md-color-media")).matches) pick = inputs[i];
+              }
+              pick = pick || inputs[0];
+              if (!pick) return;
+              pick.checked = true;
+              ["media", "scheme", "primary", "accent"].forEach(function (k) {
+                var v = pick.getAttribute("data-md-color-" + k);
+                if (v) document.body.setAttribute("data-md-color-" + k, v);
+              });
+              for (i = 0; i < inputs.length; i++) {
+                var label = inputs[i].nextElementSibling;
+                if (label && label.tagName === "LABEL") label.hidden = inputs[i] !== pick;
+              }
+            } catch (e) {}
+          })();
+        </script>
       {% endif %}
     </div>
   </nav>
