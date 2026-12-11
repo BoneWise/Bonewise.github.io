@@ -1,0 +1,19 @@
+{#-
+  旧地址跳转页（/cv/、/pubs/、/contact/ → 首页对应位置）。
+  用法：页面开头写 template: redirect.html 和 redirect_to: "#about"。
+-#}
+{% set target = base_url ~ "/" ~ (page.meta.redirect_to or "") %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ config.site_name }}</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="{{ config.site_url }}">
+    <meta http-equiv="refresh" content="0; url={{ target }}">
+    <script>location.replace("{{ target }}");</script>
+  </head>
+  <body>
+    <p>This page has moved to <a href="{{ target }}">{{ config.site_url }}</a>.</p>
+  </body>
+</html>

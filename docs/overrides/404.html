@@ -1,0 +1,8 @@
+{#- 找不到页面时显示：沿用整站布局，右栏给一个回首页的链接 -#}
+{% extends "main.html" %}
+{% block content %}
+  <section class="zh-section zh-section--first">
+    <h2 class="zh-title">Page not found</h2>
+    <p><a href="{{ nav.homepage.url | url }}">Back to the homepage</a></p>
+  </section>
+{% endblock %}

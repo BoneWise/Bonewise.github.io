@@ -1,30 +1,43 @@
 {#-
-  全站模板（在 Material 基础模板上扩展）
-  - 顶部横幅：partials/zh-banner.html
-  - 左侧个人卡：partials/zh-profile.html
-  - 悬浮导航：partials/header.html
+  全站模板（在 Material 基础模板上扩展）。整站只有一页：
+  - 左栏个人信息（滚动时固定）：partials/zh-profile.html
+  - 右上角导航：partials/header.html
+  - 右栏最上面的三行字和导航锚点：docs/index.md 开头
+  - 页面右下角的人物小图：partials/footer.html
 -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
   <link rel="preload" href="{{ 'assets/fonts/inter-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ 'assets/fonts/cormorant-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add("zh-js");</script>
+  <link rel="preload" href="{{ 'assets/fonts/source-serif-4-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 {% endblock %}
 
-{% block hero %}
-  {% include "partials/zh-banner.html" %}
-{% endblock %}
+{#- 不需要 Material 的侧边导航和目录 -#}
+{% block site_nav %}{% endblock %}
 
 {% block container %}
-  <div class="zh-layout{% if page.is_homepage %} zh-layout--home{% endif %}">
+  {% set meta = page.meta if page and page.meta else {} %}
+  <div class="zh-layout">
     <aside class="zh-aside" aria-label="Profile">
       {% include "partials/zh-profile.html" %}
     </aside>
+    {% if meta.zh_headline %}
+      <header class="zh-hero">
+        <div class="zh-hero__text">
+          {% if meta.zh_eyebrow %}
+            <p class="zh-hero__eyebrow">
+              {%- for word in meta.zh_eyebrow %}{% if not loop.first %}<i></i>{% endif %}<span>{{ word }}</span>{% endfor -%}
+            </p>
+          {% endif %}
+          <p class="zh-hero__headline">{{ meta.zh_headline }}</p>
+          {% if meta.zh_sub %}<p class="zh-hero__sub">{{ meta.zh_sub }}</p>{% endif %}
+        </div>
+      </header>
+    {% endif %}
     <div class="md-content zh-main" data-md-component="content">
-      <article class="md-content__inner md-typeset{% if not page.is_homepage %} zh-card zh-page{% if page.title %} has-banner-title{% endif %}{% endif %}">
+      <article class="md-content__inner md-typeset">
         {% block content %}
-          {% include "partials/content.html" %}
+          {{ page.content }}
         {% endblock %}
       </article>
     </div>
