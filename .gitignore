@@ -6,6 +6,7 @@ site/
 .local-site/
 .venv/
 .cache/
+__pycache__/
 
 # 不发布、不提交的本地文件
 _private/

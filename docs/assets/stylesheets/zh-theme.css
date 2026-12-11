@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Zhe Hu · 个人主页样式（用 MkDocs + Material 生成页面，但不加载 Material 的样式和脚本）
-   昼 data-md-color-scheme="default" —— 白底 + 朱色，页面右下角是久远
+   Zhe Hu · 个人主页样式（页面由 MkDocs 生成，不使用现成主题；这里就是全部样式）
+   构建时这个文件会去掉注释、直接写进页面（hooks/inline_assets.py），所以注释随便写，访客下载不到。
+   昼夜写在 <html> 上：
+   昼 data-md-color-scheme="default" —— 白底 + 朱色，页面右下角是久远（页面脚本没运行时也是昼）
    夜 data-md-color-scheme="slate"   —— 深紫夜色 + 淡紫，页面右下角是晓美焰
    布局：整站一页。左栏 = 个人信息（滚动时固定），右栏 = 各节（About Me、Research、Education）。
    没有卡片、阴影和动画；分隔只用留白和细线。
@@ -43,7 +45,23 @@
   --zh-stick: calc(var(--zh-header-h) + 2rem);
 }
 
-body[data-md-color-scheme="slate"] {
+/* 昼（也是默认配色） */
+:root {
+  --zh-bg: #ffffff;
+  --zh-card: #ffffff;
+  --zh-text: #2a2521;
+  --zh-text-2: #4c443e;
+  --zh-muted: #6f665d;
+  --zh-line: rgba(60, 45, 30, .15);
+  --zh-accent: #bd4638;
+  --zh-accent-strong: #a3382b;
+  --zh-accent-soft: rgba(189, 70, 56, .085);
+  --zh-on-accent: #fffaf5;
+  color-scheme: light;
+}
+
+/* 夜（color-scheme 让浏览器自带的滚动条等也用深色） */
+[data-md-color-scheme="slate"] {
   --zh-bg: #0e0c18;
   --zh-card: #1a1629;
   --zh-text: #ece9f5;
@@ -57,23 +75,7 @@ body[data-md-color-scheme="slate"] {
   color-scheme: dark;
 }
 
-body[data-md-color-scheme="default"] {
-  --zh-bg: #ffffff;
-  --zh-card: #ffffff;
-  --zh-text: #2a2521;
-  --zh-text-2: #4c443e;
-  --zh-muted: #6f665d;
-  --zh-line: rgba(60, 45, 30, .15);
-  --zh-accent: #bd4638;
-  --zh-accent-strong: #a3382b;
-  --zh-accent-soft: rgba(189, 70, 56, .085);
-  --zh-on-accent: #fffaf5;
-  color-scheme: light;
-}
-/* 夜间时浏览器自带的滚动条等也用深色 */
-:root:has(> body[data-md-color-scheme="slate"]) { color-scheme: dark; }
-
-/* ---------- Base（原先由 Material 的整包样式提供，这里只留页面用到的几条） ---------- */
+/* ---------- Base（以前由 Material 主题的样式提供，这里只留页面用到的几条） ---------- */
 html {
   box-sizing: border-box;
   height: 100%;
@@ -104,26 +106,20 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 a,
-input,
-label { -webkit-tap-highlight-color: transparent; }
+button { -webkit-tap-highlight-color: transparent; }
 ::selection { background: var(--zh-accent); color: var(--zh-on-accent); }
 :focus-visible { outline: 2px solid var(--zh-accent); outline-offset: 2px; }
-body[data-md-color-scheme="slate"] .zh-only-day,
-body[data-md-color-scheme="default"] .zh-only-night { display: none !important; }
+[data-md-color-scheme="slate"] .zh-only-day,
+:root:not([data-md-color-scheme="slate"]) .zh-only-night { display: none !important; }
 /* 切换昼夜的那一瞬间关掉过渡，颜色一次换好（zh-theme.js 会短暂加上这个属性） */
 [data-zh-switching] *,
 [data-zh-switching] *::before,
 [data-zh-switching] *::after { transition: none !important; }
-/* Material 页面骨架：整页上下排列，页脚贴底 */
+/* 页面骨架（main.html）：整页上下排列，页脚贴底 */
 .md-container { display: flex; flex-direction: column; flex-grow: 1; }
 .md-main { flex-grow: 1; }
 .md-main__inner { display: flex; height: 100%; }
 .md-grid { max-width: var(--zh-page-w); margin-left: auto; margin-right: auto; }
-/* Material 骨架里本站用不到的部件：抽屉和搜索开关、遮罩、提示框、回到顶部 */
-.md-toggle,
-.md-overlay,
-.md-dialog,
-.md-top { display: none; }
 
 /* ---------- 顶栏：左边名字，右边页内导航和昼夜切换；滚动后底部出现细线 ---------- */
 .md-header.zh-header {
@@ -178,15 +174,23 @@ body[data-md-color-scheme="default"] .zh-only-night { display: none !important; 
 /* 导航和昼夜切换之间一条短竖线 */
 .zh-header__tools { position: relative; display: flex; align-items: center; margin-left: .3rem; padding-left: .45rem; }
 .zh-header__tools::before { content: ""; position: absolute; left: 0; top: 50%; height: .9rem; margin-top: -.45rem; border-left: 1px solid var(--zh-line); }
-/* 昼夜切换：Material 生成的一组单选框（藏起来）和两个图标按钮，当前只显示一个 */
-.md-header__option { display: flex; flex-shrink: 0; }
-.md-option { position: absolute; bottom: 0; width: 0; height: 0; border: 0; opacity: 0; }
-.zh-header .md-header__button { position: relative; z-index: 1; display: inline-block; margin: 0; padding: .35rem; vertical-align: middle; cursor: pointer; color: var(--zh-text-2); transition: color .2s; }
-.zh-header .md-header__button[hidden] { display: none; }
-.md-option:focus-visible + .md-header__button { outline: 2px solid var(--zh-accent); outline-offset: 2px; border-radius: 8px; }
+/* 昼夜切换：一个按钮，里面每种配色各一个图标，只显示当前配色的那个（夜 = 太阳，昼 = 月亮）。
+   键盘可用 Tab 选中、回车或空格切换。页面脚本没运行时没法切换，整组隐藏。 */
+.zh-toggle {
+  -webkit-appearance: none;
+          appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+}
+.zh-header .md-header__button { position: relative; z-index: 1; display: inline-block; flex-shrink: 0; margin: 0; padding: .35rem; vertical-align: middle; cursor: pointer; color: var(--zh-text-2); transition: color .2s; }
 .md-icon svg { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; }
 .zh-header .md-header__button:hover { color: var(--zh-accent); opacity: 1; }
-.zh-header .md-header__option { margin-right: 0; }
+.zh-toggle__icon { display: none; }
+[data-md-color-scheme="slate"] .zh-toggle__icon[data-zh-scheme="slate"],
+[data-md-color-scheme="default"] .zh-toggle__icon[data-zh-scheme="default"] { display: block; }
+:root:not([data-md-color-scheme]) .zh-header__tools { display: none; }
 
 /* ---------- Layout：左 = 个人信息（固定），右 = 各节 ---------- */
 .zh-layout {
@@ -221,7 +225,7 @@ body[data-md-color-scheme="default"] .zh-only-night { display: none !important; 
   object-fit: cover;
   background: var(--zh-accent-soft);
 }
-body[data-md-color-scheme="slate"] .zh-profile__photo { box-shadow: 0 0 0 1px var(--zh-line); }
+[data-md-color-scheme="slate"] .zh-profile__photo { box-shadow: 0 0 0 1px var(--zh-line); }
 .zh-profile__name { margin: 0; font-family: var(--zh-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: var(--zh-text); }
 .zh-profile__name span { margin-left: .3rem; font-family: var(--zh-mincho); font-size: .56em; letter-spacing: .06em; color: var(--zh-muted); }
 .zh-profile__role { margin: .35rem 0 0; font-size: .72rem; line-height: 1.5; color: var(--zh-text-2); }
@@ -280,6 +284,22 @@ body[data-md-color-scheme="slate"] .zh-profile__photo { box-shadow: 0 0 0 1px va
 .zh-row__label { font-variant-numeric: tabular-nums; color: var(--zh-text-2); }
 .md-typeset .zh-row__meta a { font-weight: 500; }
 .md-typeset .zh-row__meta a::after { content: "\2197"; display: inline-block; margin-left: .2em; font-size: .85em; text-decoration: none; }
+/* 网站字体里没有 ↗ 这个字，各系统会拿各自的字体顶上，样子、大小不一（可能是中文字体里的宽箭头），
+   所以屏幕上改成自己画的箭头：大小、位置、粗细都按 Mac 上原来的 ↗ 量出来，颜色跟着链接走。
+   打印（浏览器默认不打印背景）、Windows 高对比度模式和不认识这条规则的旧浏览器仍用上面的文字箭头。 */
+@media screen and (forced-colors: none) {
+  .md-typeset .zh-row__meta a::after {
+    --zh-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 55 55' fill='none' stroke='%23000' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 4H51V41M51 4L4 51'/%3E%3C/svg%3E");
+    content: "";
+    width: .578em;
+    height: .578em;
+    margin: 0 .0985em 0 .3em;
+    vertical-align: .063em;
+    background-color: currentColor;
+    -webkit-mask: var(--zh-arrow) center / contain no-repeat;
+            mask: var(--zh-arrow) center / contain no-repeat;
+  }
+}
 
 /* ---------- Footer：左边版权一行（和右栏左对齐），右下角是人物小图 ---------- */
 .zh-footer { background: transparent; color: var(--zh-muted); }

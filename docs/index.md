@@ -13,12 +13,12 @@ zh_nav:
   - { title: Education, id: education }
 ---
 
-<section class="zh-section zh-section--first" id="about" markdown="0">
+<section class="zh-section zh-section--first" id="about">
   <h2 class="zh-title">About Me</h2>
   <p class="zh-lead">I'm passionate about understanding the brain through computational approaches, with a main focus on NeuroAI and a growing interest in brain–computer interfaces.</p>
 </section>
 
-<section class="zh-section" id="research" markdown="0">
+<section class="zh-section" id="research">
   <h2 class="zh-title">Research</h2>
   <ul class="zh-rows">
     <li>
@@ -39,7 +39,7 @@ zh_nav:
   </ul>
 </section>
 
-<section class="zh-section" id="education" markdown="0">
+<section class="zh-section" id="education">
   <h2 class="zh-title">Education</h2>
   <ul class="zh-rows">
     <li>

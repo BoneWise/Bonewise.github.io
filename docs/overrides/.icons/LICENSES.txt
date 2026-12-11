@@ -1,0 +1,11 @@
+页面上用到的图标（构建时直接写进页面，这个文件夹本身不会发布到网站上）。
+原先由 Material for MkDocs 主题附带，2026-12-11 起网站不再使用该主题，所以复制到这里。
+
+material/*.svg
+  Material Design Icons by Pictogrammers — https://pictogrammers.com/library/mdi/
+  Apache License 2.0 — https://github.com/Templarian/MaterialDesign/blob/master/LICENSE
+
+fontawesome/brands/github.svg
+  Font Awesome Free 7.1.0 by Fonticons, Inc. — https://fontawesome.com
+  Icons: CC BY 4.0 — https://fontawesome.com/license/free
+  （文件里的版权注释会原样留在网页中，作为署名。）
