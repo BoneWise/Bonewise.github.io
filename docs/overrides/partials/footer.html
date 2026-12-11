@@ -1,9 +1,19 @@
-{#- 页脚：分隔纹样 + 版权 -#}
+{#-
+  页脚：左边版权一行，右下角是人物小图（页面上唯一的角色元素）。
+  图片路径在 mkdocs.yml 的 extra.zh.cast：昼 = 久远，夜 = 晓美焰。
+  不想要人物：把下面 zh-peek 那一段删掉即可。
+-#}
+{% set zh = config.extra.zh or {} %}
+{#- cast 两种写法都认：{ day, night }，或旧的 { home: { day, night } } -#}
+{% set cast = zh.cast.home if zh.cast and zh.cast.home else (zh.cast or {}) %}
 <footer class="md-footer zh-footer">
   <div class="zh-footer__inner md-grid">
-    <span class="zh-footer__mark" aria-hidden="true"><i></i></span>
-    <p class="zh-footer__copy">
-      © {{ build_date_utc.strftime('%Y') }} BoneWise
-    </p>
+    <p class="zh-footer__copy">© {{ build_date_utc.strftime('%Y') }} BoneWise</p>
+    {% if cast.day or cast.night %}
+      <div class="zh-peek" aria-hidden="true">
+        {% if cast.day %}<img class="zh-peek__img zh-peek__img--day zh-only-day" src="{{ cast.day | url }}" alt="" loading="lazy" decoding="async">{% endif %}
+        {% if cast.night %}<img class="zh-peek__img zh-peek__img--night zh-only-night" src="{{ cast.night | url }}" alt="" loading="lazy" decoding="async">{% endif %}
+      </div>
+    {% endif %}
   </div>
 </footer>

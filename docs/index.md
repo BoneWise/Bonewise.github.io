@@ -1,51 +1,60 @@
 ---
-title: Welcome
-hide:
-  - toc
+# 右栏最上面的三行字（小字、标题、补充说明）
+zh_eyebrow: [NeuroAI, Computational Neuroscience]
+zh_headline: Understanding the brain through computational approaches.
+zh_sub: Main focus on NeuroAI, with a growing interest in brain–computer interfaces.
+# 右上角导航的锚点：id 对应下面各 <section> 的 id。新增一节时在这里加一行。
+zh_nav:
+  - { title: Research, id: research }
+  - { title: About, id: about }
 ---
 
 <!--
-  首页正文：每个 <section class="zh-card"> 是一张卡片，文字可直接修改。
-  横幅（名字、副标题）在 docs/overrides/partials/zh-banner.html；
-  左侧个人卡在 docs/overrides/partials/zh-profile.html。
+  整站只有这一页。下面每个 <section class="zh-section"> 是右栏的一节，文字可直接修改。
+  左栏的个人信息（姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
 -->
 
-<section class="zh-card zh-reveal" id="welcome" markdown="0">
-  <p class="zh-kicker">Welcome <span lang="ja">ようこそ</span></p>
-  <h2 class="zh-title">Research Interests</h2>
-  <p class="zh-lead">I'm passionate about understanding the brain through computational approaches, with a main focus on NeuroAI and a growing interest in brain–computer interfaces.</p>
-  <ul class="zh-tags">
-    <li>NeuroAI</li>
-    <li>Machine Learning</li>
-    <li>Computational Neuroscience</li>
-    <li>Brain–Computer Interfaces</li>
+<section class="zh-section" id="research" markdown="0">
+  <h2 class="zh-title">Research</h2>
+  <ul class="zh-rows">
+    <li>
+      <h3 class="zh-row__name">Whole-Brain fMRI Decoding of Subjective Food Value: Cross-Participant Generalization and Spatial Attribution</h3>
+      <p class="zh-row__meta">
+        <span class="zh-row__label">Preprint 2026</span>
+        <a href="https://github.com/BoneWise/food-decoding-fmri" target="_blank" rel="noopener noreferrer">Code</a>
+        <a href="https://github.com/BoneWise/food-decoding-fmri/blob/main/paper/main.pdf" target="_blank" rel="noopener noreferrer">Manuscript</a>
+      </p>
+    </li>
+    <li>
+      <h3 class="zh-row__name">Food Representations in Vision and Vision–Language Models</h3>
+      <p class="zh-row__meta">
+        <span class="zh-row__label">Ongoing</span>
+        <a href="https://github.com/BoneWise/foodLLM" target="_blank" rel="noopener noreferrer">Results</a>
+      </p>
+    </li>
   </ul>
 </section>
 
-<section class="zh-card zh-reveal" id="ongoing" markdown="0">
-  <h2 class="zh-title">Ongoing Research</h2>
-  <div class="zh-project__list">
-    <article class="zh-project__entry">
-      <h3 class="zh-project__name">Whole-Brain fMRI Decoding of Subjective Food Value: Cross-Participant Generalization and Spatial Attribution</h3>
-      <a class="zh-link" href="https://github.com/BoneWise/food-decoding-fmri" target="_blank" rel="noopener noreferrer">Code, results and manuscript <span aria-hidden="true">→</span></a>
-    </article>
-    <article class="zh-project__entry">
-      <h3 class="zh-project__name">Food Representations in Vision and Vision–Language Models</h3>
-      <a class="zh-link" href="https://github.com/BoneWise/foodLLM" target="_blank" rel="noopener noreferrer">Results and methods <span aria-hidden="true">→</span></a>
-    </article>
-  </div>
-</section>
-
-<section class="zh-card zh-notes zh-reveal" id="notes" markdown="0">
-  <h2 class="zh-title">Learning Journey</h2>
-  <a class="zh-notes__link" href="https://www.notion.so/210b53648e9180d9816df03c3f8055f7?v=210b53648e9180d19a9d000ca3071a3f&source=copy_link" target="_blank" rel="noopener noreferrer">
-    <span class="zh-notes__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/></svg>
-    </span>
-    <span>
-      <strong>My Reading Notes on Notion</strong>
-      <small>Explore my notes on research papers, books, and learning materials.</small>
-    </span>
-    <span class="zh-notes__arrow" aria-hidden="true">→</span>
-  </a>
+<section class="zh-section" id="about" markdown="0">
+  <h2 class="zh-title">About</h2>
+  <p class="zh-label">Education</p>
+  <ul class="zh-rows">
+    <li>
+      <h3 class="zh-row__name">M2 in Neuroscience (Current)</h3>
+      <p class="zh-row__meta"><span class="zh-row__label">2025–2027</span>Suzuki Lab, Hitotsubashi University, Japan</p>
+    </li>
+    <li>
+      <h3 class="zh-row__name">B.Eng. in Software Engineering</h3>
+      <p class="zh-row__meta"><span class="zh-row__label">2020–2024</span>Henan University, China</p>
+    </li>
+  </ul>
+  <p class="zh-label">Skills</p>
+  <ul class="zh-inline">
+    <li>Machine Learning</li>
+    <li>Deep Learning</li>
+    <li>fMRI Analysis</li>
+    <li>Representational Similarity Analysis</li>
+    <li>Computational Modeling</li>
+    <li>Python Programming</li>
+  </ul>
 </section>
