@@ -4,7 +4,7 @@
    昼夜写在 <html> 上：
    昼 data-md-color-scheme="default" —— 白底 + 朱色，页面右下角是久远（页面脚本没运行时也是昼）
    夜 data-md-color-scheme="slate"   —— 深紫夜色 + 淡紫，页面右下角是晓美焰
-   布局：整站一页。左栏 = 个人信息（滚动时固定），右栏 = 各节（About Me、Research、Education）。
+   布局：整站一页。左栏 = 个人信息（滚动时固定），右栏 = 各节（About Me，其中含 Education；Research）。
    没有卡片、阴影和动画；分隔只用留白和细线。
    ========================================================================== */
 
@@ -208,6 +208,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .zh-main { grid-area: main; min-width: 0; }
 /* 锚点跳转时给顶栏留出位置 */
 .zh-main section[id],
+.zh-main .zh-subtitle[id],
 .zh-profile { scroll-margin-top: var(--zh-stick); }
 /* 窗口太矮、放不下整个左栏时不固定 */
 @media screen and (max-height: 33em) {
@@ -266,6 +267,16 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 /* About Me 下面的介绍文字 */
 .md-typeset .zh-lead { max-width: 34rem; margin: 0; font-size: .78rem; line-height: 1.7; text-wrap: pretty; color: var(--zh-text-2); }
+/* About Me 里的小标题（Education）：小号、加字距的大写字，和上面的介绍文字隔开一段 */
+.md-typeset .zh-subtitle {
+  margin: 1.6rem 0 .9rem;
+  font-size: .62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--zh-muted);
+}
 /* 行列表（项目、教育经历）：标题一行，下面一行是状态或年份加链接 */
 .md-typeset ul.zh-rows { display: flow-root; margin: 0; padding: 0; list-style: none; }
 .md-typeset ul.zh-rows > li { margin: 0; }

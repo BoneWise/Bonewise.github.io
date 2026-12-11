@@ -94,7 +94,10 @@
   }
   function indexOfHash(hash) {
     for (var i = 0; i < links.length; i++) if (links[i].getAttribute("href") === hash) return i;
-    return -1;
+    // 导航里没有的锚点（如 About Me 里的 #education）算作它所在的那一节
+    var el = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    var section = el && el.closest ? el.closest(".zh-section") : null;
+    return section ? sections.indexOf(section) : -1;
   }
   links.forEach(function (a, i) {
     a.addEventListener("click", function () { clicked = i; update(); });

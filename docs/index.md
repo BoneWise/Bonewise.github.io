@@ -1,5 +1,6 @@
 ---
 # 整站只有这一页。下面每个 <section class="zh-section"> 是右栏的一节，文字可直接修改。
+# Education 是 About Me 里的一小节；它的小标题 id 仍是 education，旧链接 #education 照样能跳到。
 # 左栏的个人信息（头像、姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
 # （说明写在这里而不是 HTML 注释里，是因为 HTML 注释会原样出现在网页源码中。）
 
@@ -10,12 +11,22 @@ description: "Zhe Hu (胡哲), M2 neuroscience student at Suzuki Lab, Hitotsubas
 zh_nav:
   - { title: About, id: about }
   - { title: Research, id: research }
-  - { title: Education, id: education }
 ---
 
 <section class="zh-section zh-section--first" id="about">
   <h2 class="zh-title">About Me</h2>
   <p class="zh-lead">I'm passionate about understanding the brain through computational approaches, with a main focus on NeuroAI and a growing interest in brain–computer interfaces.</p>
+  <h3 class="zh-subtitle" id="education">Education</h3>
+  <ul class="zh-rows">
+    <li>
+      <h4 class="zh-row__name">M2 in Neuroscience (Current)</h4>
+      <p class="zh-row__meta"><span class="zh-row__label">2025–2027</span>Suzuki Lab, Hitotsubashi University, Japan</p>
+    </li>
+    <li>
+      <h4 class="zh-row__name">B.Eng. in Software Engineering</h4>
+      <p class="zh-row__meta"><span class="zh-row__label">2020–2024</span>Henan University, China</p>
+    </li>
+  </ul>
 </section>
 
 <section class="zh-section" id="research">
@@ -35,20 +46,6 @@ zh_nav:
         <span class="zh-row__label">Ongoing</span>
         <a href="https://github.com/BoneWise/foodLLM" target="_blank" rel="noopener noreferrer">Results</a>
       </p>
-    </li>
-  </ul>
-</section>
-
-<section class="zh-section" id="education">
-  <h2 class="zh-title">Education</h2>
-  <ul class="zh-rows">
-    <li>
-      <h3 class="zh-row__name">M2 in Neuroscience (Current)</h3>
-      <p class="zh-row__meta"><span class="zh-row__label">2025–2027</span>Suzuki Lab, Hitotsubashi University, Japan</p>
-    </li>
-    <li>
-      <h3 class="zh-row__name">B.Eng. in Software Engineering</h3>
-      <p class="zh-row__meta"><span class="zh-row__label">2020–2024</span>Henan University, China</p>
     </li>
   </ul>
 </section>
