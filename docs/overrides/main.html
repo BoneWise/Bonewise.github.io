@@ -4,12 +4,38 @@
   - 顶栏：partials/header.html（页内导航的锚点在 docs/index.md 开头）
   - 右栏各节（About Me、Research、Education）：docs/index.md
   - 页面右下角的人物小图：partials/footer.html
+  为了加载快，这里不用 Material 的样式和脚本（页面只用到其中极少一部分）：
+  需要的基础样式在 assets/stylesheets/zh-theme.css，昼夜切换等在 assets/javascripts/zh-theme.js。
 -#}
 {% extends "base.html" %}
 
+{#- 页面头部信息：页面描述写在 docs/index.md 开头的 description -#}
+{% block site_meta %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  {% if page and page.meta and page.meta.description %}
+    <meta name="description" content="{{ page.meta.description }}">
+  {% elif config.site_description %}
+    <meta name="description" content="{{ config.site_description }}">
+  {% endif %}
+  {% if config.site_author %}
+    <meta name="author" content="{{ config.site_author }}">
+  {% endif %}
+  {% if page and page.canonical_url %}
+    <link rel="canonical" href="{{ page.canonical_url }}">
+  {% endif %}
+  <link rel="icon" href="{{ config.theme.favicon | url }}" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0c18" media="(prefers-color-scheme: dark)">
+{% endblock %}
+
+{#- 不加载 Material 的整包样式（基础部分已写进 zh-theme.css） -#}
+{% block styles %}{% endblock %}
+
 {% block extrahead %}
-  <link rel="preload" href="{{ 'assets/fonts/inter-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="{{ 'assets/fonts/source-serif-4-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/inter-400-700.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/zh-serif-600.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/shippori-mincho-name.woff2' | url }}" as="font" type="font/woff2" crossorigin>
 {% endblock %}
 
 {#- 不需要 Material 的侧边导航和目录 -#}
@@ -28,4 +54,12 @@
       </article>
     </div>
   </div>
+{% endblock %}
+
+{#- 不加载 Material 的整包脚本和它的配置，只加载本站自己的 zh-theme.js -#}
+{% block config %}{% endblock %}
+{% block scripts %}
+  {% for script in config.extra_javascript %}
+    {{ script | script_tag }}
+  {% endfor %}
 {% endblock %}

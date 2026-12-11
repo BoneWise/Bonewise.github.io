@@ -1,15 +1,17 @@
 ---
+# 整站只有这一页。下面每个 <section class="zh-section"> 是右栏的一节，文字可直接修改。
+# 左栏的个人信息（头像、姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
+# （说明写在这里而不是 HTML 注释里，是因为 HTML 注释会原样出现在网页源码中。）
+
+# 搜索引擎结果里显示的一句话介绍（大约 150 个字符以内）
+description: "Zhe Hu (胡哲), M2 neuroscience student at Suzuki Lab, Hitotsubashi University. NeuroAI, computational neuroscience and brain–computer interfaces."
+
 # 顶栏的页内导航：id 对应下面各 <section> 的 id，顺序就是导航里的顺序。新增一节时在这里加一行。
 zh_nav:
   - { title: About, id: about }
   - { title: Research, id: research }
   - { title: Education, id: education }
 ---
-
-<!--
-  整站只有这一页。下面每个 <section class="zh-section"> 是右栏的一节，文字可直接修改。
-  左栏的个人信息（头像、姓名、身份、邮箱等）在 docs/overrides/partials/zh-profile.html。
--->
 
 <section class="zh-section zh-section--first" id="about" markdown="0">
   <h2 class="zh-title">About Me</h2>

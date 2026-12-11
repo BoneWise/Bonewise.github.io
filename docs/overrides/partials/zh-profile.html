@@ -1,17 +1,14 @@
 {#-
   左栏个人信息：头像、姓名、身份、所在实验室、联系方式。桌面端滚动时固定在左侧。
-  - 头像照片：docs/assets/images/profile.webp（400×400，已去掉拍摄信息）。换照片时直接替换这个文件。
-  - 不想用照片：把下面 photo 的值改成空字符串 ''，就会换回「哲」字印章。
+  - 头像照片：docs/assets/images/profile.webp（300×300，已去掉拍摄信息）。换照片时直接替换这个文件。
+  - 不想放头像：把下面 photo 的值改成空字符串 ''。
   - 邮箱地址由 zh-theme.js 拼出来（避免被爬虫直接抓到），要改地址请改那个文件。
-  - 阅读笔记的链接在顶栏（Notes）。
 -#}
 {% set zh = config.extra.zh or {} %}
 {% set photo = 'assets/images/profile.webp' %}
 <div class="zh-profile" id="contact">
   {% if photo %}
-    <img class="zh-profile__photo" src="{{ photo | url }}" alt="Zhe Hu" width="400" height="400" decoding="async">
-  {% else %}
-    <div class="zh-seal zh-profile__seal" aria-hidden="true"><span>哲</span></div>
+    <img class="zh-profile__photo" src="{{ photo | url }}" alt="Zhe Hu" width="300" height="300" decoding="async">
   {% endif %}
   <h1 class="zh-profile__name">Zhe Hu <span lang="zh-Hans">胡哲</span></h1>
   <p class="zh-profile__role">M2 Student in Neuroscience</p>
