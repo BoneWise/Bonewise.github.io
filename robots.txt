@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://huzhe3566.com/sitemap.xml

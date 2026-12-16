@@ -1,0 +1,33 @@
+Character artwork sources
+Retrieved: 2026-10-24 (Asia/Tokyo)
+
+All images are official-site images, not original artwork by the site owner.
+The original rights holders retain their rights; source attribution is not a license.
+Files under banner/ are derived from the originals only by trimming
+transparent margins, one crop (noted below), resizing and WebP conversion.
+Display-time crops are applied with CSS.
+Full download records (original URL, size, SHA-256) are in materials/kuon-homura/sources.json.
+
+-- Day · Kuon (Utawarerumono) -------------------------------------------------
+
+banner/kuon-home.webp — Kuon, 2022 anime standing art
+  Source page: https://utawarerumono.jp/character/?char=2
+  Original: https://utawarerumono.jp/manage/wp-content/themes/hakuoro-new/_assets/images/contents/char/detail/char_002_pc.png
+  © うたわれるもの二人の白皇製作委員会
+
+-- Night · Homura Akemi (Puella Magi Madoka Magica) ----------------------------
+
+banner/homura-home.webp — left figure (magical-girl outfit) cropped from one official image
+  Source page: https://www.madoka-magica.com/tv/youtube-streaming/character/
+  Original: https://www.madoka-magica.com/tv/youtube-streaming/assets/img/_in/chara02.png
+  © Magica Quartet / Aniplex・Madoka Partners・MBS
+
+-- Not published ---------------------------------------------------------------
+
+The single-page layout (2026-12-11) uses one banner figure per theme. The other banner
+figures (about / research / contact), the portraits/ icons and the gear motif were removed
+from the site; their source entries are in this file's git history (commit 3ff0dda).
+The two remaining figures are shown small, cropped to the upper body with CSS.
+
+The previous versions (kuon.png, homura.png, kuon-portrait.png, homura-portrait.png)
+were deleted on 2026-12-11; banner/kuon-home.webp was resized to 420 px wide.

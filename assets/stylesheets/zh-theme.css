@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Zhe Hu · 个人主页样式（页面由 MkDocs 生成，不使用现成主题；这里就是全部样式）
+   构建时这个文件会去掉注释、直接写进页面（hooks/inline_assets.py），所以注释随便写，访客下载不到。
+   昼夜写在 <html> 上：
+   昼 data-md-color-scheme="default" —— 白底 + 朱色，页面右下角是久远（页面脚本没运行时也是昼）
+   夜 data-md-color-scheme="slate"   —— 深紫夜色 + 淡紫，页面右下角是晓美焰
+   布局：整站一页。左栏 = 个人信息（滚动时固定），右栏 = 各节（About Me，其中含 Education；Research）。
+   没有卡片、阴影和动画；分隔只用留白和细线。
+   ========================================================================== */
+
+/* ---------- Fonts (self-hosted, SIL OFL；说明见 assets/fonts/LICENSES.txt) ---------- */
+/* 正文：Inter，只保留 400–700 的粗细范围和西文字符 */
+@font-face {
+  font-family: "ZH Inter";
+  src: url("../fonts/inter-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* 标题：由 Source Serif 4 改出来的单一粗细（600）西文子集 */
+@font-face {
+  font-family: "ZH Serif";
+  src: url("../fonts/zh-serif-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+/* 名字旁边的「胡哲」：Shippori Mincho B1，只含这两个字 */
+@font-face {
+  font-family: "ZH Mincho";
+  src: url("../fonts/shippori-mincho-name.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --zh-sans: "ZH Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --zh-serif: "ZH Serif", "Source Serif 4", "ZH Mincho", "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+  --zh-mincho: "ZH Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "Noto Serif CJK JP", serif;
+  /* 版面尺寸：整页宽度、左栏宽度、两栏间距、顶栏高度 */
+  --zh-page-w: 54rem;
+  --zh-aside-w: 13.5rem;
+  --zh-gap: 3.5rem;
+  --zh-header-h: 3rem;
+  /* 左栏固定时距视口顶部的距离（顶栏下方留 2rem） */
+  --zh-stick: calc(var(--zh-header-h) + 2rem);
+}
+
+/* 昼（也是默认配色） */
+:root {
+  --zh-bg: #ffffff;
+  --zh-card: #ffffff;
+  --zh-text: #2a2521;
+  --zh-text-2: #4c443e;
+  --zh-muted: #6f665d;
+  --zh-line: rgba(60, 45, 30, .15);
+  --zh-accent: #bd4638;
+  --zh-accent-strong: #a3382b;
+  --zh-accent-soft: rgba(189, 70, 56, .085);
+  --zh-on-accent: #fffaf5;
+  color-scheme: light;
+}
+
+/* 夜（color-scheme 让浏览器自带的滚动条等也用深色） */
+[data-md-color-scheme="slate"] {
+  --zh-bg: #0e0c18;
+  --zh-card: #1a1629;
+  --zh-text: #ece9f5;
+  --zh-text-2: #c4bfd7;
+  --zh-muted: #8f8aa7;
+  --zh-line: rgba(255, 255, 255, .14);
+  --zh-accent: #b69dff;
+  --zh-accent-strong: #c9b6ff;
+  --zh-accent-soft: rgba(182, 157, 255, .12);
+  --zh-on-accent: #170f2c;
+  color-scheme: dark;
+}
+
+/* ---------- Base（以前由 Material 主题的样式提供，这里只留页面用到的几条） ---------- */
+html {
+  box-sizing: border-box;
+  height: 100%;
+  overflow-x: hidden;
+  font-size: 125%;                 /* 1rem = 20px，不随屏幕变宽而放大 */
+  -webkit-text-size-adjust: none;
+     -moz-text-size-adjust: none;
+          text-size-adjust: none;
+  scroll-behavior: smooth;         /* 点导航锚点时平滑滚动 */
+}
+*,
+*::before,
+*::after { box-sizing: inherit; }
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--zh-bg);
+  color: var(--zh-text);
+  font-family: var(--zh-sans);
+  font-size: .5rem;
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+a,
+button { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--zh-accent); color: var(--zh-on-accent); }
+:focus-visible { outline: 2px solid var(--zh-accent); outline-offset: 2px; }
+[data-md-color-scheme="slate"] .zh-only-day,
+:root:not([data-md-color-scheme="slate"]) .zh-only-night { display: none !important; }
+/* 切换昼夜的那一瞬间关掉过渡，颜色一次换好（zh-theme.js 会短暂加上这个属性） */
+[data-zh-switching] *,
+[data-zh-switching] *::before,
+[data-zh-switching] *::after { transition: none !important; }
+/* 页面骨架（main.html）：整页上下排列，页脚贴底 */
+.md-container { display: flex; flex-direction: column; flex-grow: 1; }
+.md-main { flex-grow: 1; }
+.md-main__inner { display: flex; height: 100%; }
+.md-grid { max-width: var(--zh-page-w); margin-left: auto; margin-right: auto; }
+
+/* ---------- 顶栏：左边名字，右边页内导航和昼夜切换；滚动后底部出现细线 ---------- */
+.md-header.zh-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: block;
+  height: var(--zh-header-h);
+  background-color: var(--zh-bg);  /* 不支持 color-mix 的旧浏览器用这一行 */
+  background-color: color-mix(in srgb, var(--zh-bg) 92%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+          backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  color: var(--zh-text-2);
+  transition: border-color .2s;
+}
+.md-header.zh-header.is-scrolled { border-bottom-color: var(--zh-line); }
+.zh-header__inner {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: .2rem;
+  padding: 0 1.2rem;
+}
+.zh-brand { margin-right: auto; font-family: var(--zh-serif); font-size: .9rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--zh-text); }
+.zh-brand:hover { color: var(--zh-accent); }
+.zh-nav { display: flex; gap: .05rem; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.zh-nav__link {
+  position: relative;
+  display: block;
+  padding: .4rem .6rem;
+  font-size: .7rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--zh-text-2);
+  transition: color .2s;
+}
+.zh-nav__link:hover { color: var(--zh-accent); }
+/* 当前所在的一节：文字加深，下面一条短线（昼 = 朱色，夜 = 淡紫） */
+.zh-nav__link.is-active { color: var(--zh-text); }
+.zh-nav__link.is-active::after {
+  content: "";
+  position: absolute;
+  left: .6rem;
+  right: .6rem;
+  bottom: .05rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--zh-accent);
+}
+/* 导航和昼夜切换之间一条短竖线 */
+.zh-header__tools { position: relative; display: flex; align-items: center; margin-left: .3rem; padding-left: .45rem; }
+.zh-header__tools::before { content: ""; position: absolute; left: 0; top: 50%; height: .9rem; margin-top: -.45rem; border-left: 1px solid var(--zh-line); }
+/* 昼夜切换：一个按钮，里面每种配色各一个图标，只显示当前配色的那个（夜 = 太阳，昼 = 月亮）。
+   键盘可用 Tab 选中、回车或空格切换。页面脚本没运行时没法切换，整组隐藏。 */
+.zh-toggle {
+  -webkit-appearance: none;
+          appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+}
+.zh-header .md-header__button { position: relative; z-index: 1; display: inline-block; flex-shrink: 0; margin: 0; padding: .35rem; vertical-align: middle; cursor: pointer; color: var(--zh-text-2); transition: color .2s; }
+.md-icon svg { display: block; width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.zh-header .md-header__button:hover { color: var(--zh-accent); opacity: 1; }
+.zh-toggle__icon { display: none; }
+[data-md-color-scheme="slate"] .zh-toggle__icon[data-zh-scheme="slate"],
+[data-md-color-scheme="default"] .zh-toggle__icon[data-zh-scheme="default"] { display: block; }
+:root:not([data-md-color-scheme]) .zh-header__tools { display: none; }
+
+/* ---------- Layout：左 = 个人信息（固定），右 = 各节 ---------- */
+.zh-layout {
+  display: grid;
+  grid-template-columns: var(--zh-aside-w) minmax(0, 1fr);
+  grid-template-areas: "aside main";
+  column-gap: var(--zh-gap);
+  align-items: start;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2rem 1.2rem 0;
+}
+/* 左栏从页面一开始就处在固定位置，所以第一下滚动就能看到它停住 */
+.zh-aside { grid-area: aside; position: sticky; top: var(--zh-stick); }
+.zh-main { grid-area: main; min-width: 0; }
+/* 锚点跳转时给顶栏留出位置 */
+.zh-main section[id],
+.zh-main .zh-subtitle[id],
+.zh-profile { scroll-margin-top: var(--zh-stick); }
+/* 窗口太矮、放不下整个左栏时不固定 */
+@media screen and (max-height: 33em) {
+  .zh-aside { position: static; }
+}
+
+/* ---------- 左栏：个人信息 ---------- */
+/* 头像照片（圆形） */
+.zh-profile__photo {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  margin: 0 0 1.1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--zh-accent-soft);
+}
+[data-md-color-scheme="slate"] .zh-profile__photo { box-shadow: 0 0 0 1px var(--zh-line); }
+.zh-profile__name { margin: 0; font-family: var(--zh-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: var(--zh-text); }
+.zh-profile__name span { margin-left: .3rem; font-family: var(--zh-mincho); font-size: .56em; letter-spacing: .06em; color: var(--zh-muted); }
+.zh-profile__role { margin: .35rem 0 0; font-size: .72rem; line-height: 1.5; color: var(--zh-text-2); }
+.zh-profile__facts,
+.zh-profile__links { display: grid; margin: 0; padding: 0; list-style: none; }
+.zh-profile__facts { gap: .35rem; margin-top: 1.1rem; }
+.zh-profile__facts li,
+.zh-profile__links a { display: flex; align-items: center; gap: .55rem; font-size: .72rem; line-height: 1.5; color: var(--zh-text-2); }
+.zh-profile__facts li { margin: 0; }
+.zh-profile__facts svg,
+.zh-profile__links svg { flex: none; width: .9rem; height: .9rem; fill: var(--zh-muted); transition: fill .2s; }
+.zh-profile__facts a { color: var(--zh-accent); }
+.zh-profile__facts a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 联系方式：邮箱、GitHub */
+.zh-profile__links { gap: .05rem; margin-top: 1.1rem; }
+.zh-profile__links li { margin: 0; }
+.zh-profile__links a { padding: .26rem 0; font-weight: 500; transition: color .2s; }
+.zh-profile__links a:hover { color: var(--zh-accent); }
+.zh-profile__links a:hover svg { fill: var(--zh-accent); }
+.zh-profile__links span { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- 右栏各节 ---------- */
+.md-typeset { font-size: .76rem; line-height: 1.7; overflow-wrap: break-word; }
+.md-typeset strong { color: var(--zh-text); font-weight: 650; }
+.md-typeset a { color: var(--zh-accent); word-break: break-word; transition: color .2s; }
+.md-typeset a:hover { color: var(--zh-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.zh-section { padding: 1.6rem 0 2rem; border-top: 1px solid var(--zh-line); }
+/* 第一节（About Me，以及 404 页）上面不画顶线 */
+.zh-section--first { padding-top: 0; border-top: 0; }
+.md-typeset .zh-title {
+  margin: 0 0 1rem;
+  font-family: var(--zh-serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--zh-text);
+}
+/* About Me 下面的介绍文字 */
+.md-typeset .zh-lead { max-width: 34rem; margin: 0; font-size: .78rem; line-height: 1.7; text-wrap: pretty; color: var(--zh-text-2); }
+/* About Me 里的小标题（Education）：小号、加字距的大写字，和上面的介绍文字隔开一段 */
+.md-typeset .zh-subtitle {
+  margin: 1.6rem 0 .9rem;
+  font-size: .62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--zh-muted);
+}
+/* 行列表（项目、教育经历）：标题一行，下面一行是状态或年份加链接 */
+.md-typeset ul.zh-rows { display: flow-root; margin: 0; padding: 0; list-style: none; }
+.md-typeset ul.zh-rows > li { margin: 0; }
+.md-typeset ul.zh-rows > li + li { margin-top: 1.1rem; }
+.md-typeset .zh-row__name { margin: 0; font-size: .8rem; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--zh-text); }
+.md-typeset .zh-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem .9rem;
+  margin: .25rem 0 0;
+  font-size: .7rem;
+  line-height: 1.6;
+  color: var(--zh-muted);
+}
+.zh-row__label { font-variant-numeric: tabular-nums; color: var(--zh-text-2); }
+.md-typeset .zh-row__meta a { font-weight: 500; }
+.md-typeset .zh-row__meta a::after { content: "\2197"; display: inline-block; margin-left: .2em; font-size: .85em; text-decoration: none; }
+/* 网站字体里没有 ↗ 这个字，各系统会拿各自的字体顶上，样子、大小不一（可能是中文字体里的宽箭头），
+   所以屏幕上改成自己画的箭头：大小、位置、粗细都按 Mac 上原来的 ↗ 量出来，颜色跟着链接走。
+   打印（浏览器默认不打印背景）、Windows 高对比度模式和不认识这条规则的旧浏览器仍用上面的文字箭头。 */
+@media screen and (forced-colors: none) {
+  .md-typeset .zh-row__meta a::after {
+    --zh-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 55 55' fill='none' stroke='%23000' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 4H51V41M51 4L4 51'/%3E%3C/svg%3E");
+    content: "";
+    width: .578em;
+    height: .578em;
+    margin: 0 .0985em 0 .3em;
+    vertical-align: .063em;
+    background-color: currentColor;
+    -webkit-mask: var(--zh-arrow) center / contain no-repeat;
+            mask: var(--zh-arrow) center / contain no-repeat;
+  }
+}
+
+/* ---------- Footer：左边版权一行（和右栏左对齐），右下角是人物小图 ---------- */
+.zh-footer { background: transparent; color: var(--zh-muted); }
+.zh-footer__inner {
+  position: relative;
+  max-width: var(--zh-page-w);
+  padding: 0 1.2rem;
+  font-size: .62rem;
+  /* 人物小图的显示区域：宽（取两张图里较宽的一张）、高 */
+  --peek-w: 8.6rem;
+  --peek-h: 7.2rem;
+}
+.zh-footer__copy {
+  min-height: calc(var(--peek-h) + .9rem);
+  margin: 0 0 0 calc(var(--zh-aside-w) + var(--zh-gap));
+  padding: 1.1rem calc(var(--peek-w) + 1rem) 0 0;
+  border-top: 1px solid var(--zh-line);
+}
+/* 人物：页面上唯一的角色元素。在整页最底部的右下角，只露出上半身，被页面底边裁掉 */
+.zh-peek {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 0;
+  width: var(--peek-w);
+  height: var(--peek-h);
+  overflow: hidden;
+  pointer-events: none;
+}
+.zh-peek__img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--img-w);
+  max-width: none;
+  height: auto;
+  -webkit-user-select: none;
+          user-select: none;
+}
+/* 两张图比例不同，各自给一个宽度，让头部大小接近；只在底部裁切，左右不裁 */
+.zh-peek__img--day { --img-w: 8.6rem; }
+.zh-peek__img--night { --img-w: 6.4rem; }
+
+/* ---------- Responsive ---------- */
+/* 平板与手机：单栏。顺序为个人信息 → 各节，左栏不再固定 */
+@media screen and (max-width: 60em) {
+  .zh-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "main"; padding-top: .6rem; }
+  .zh-aside { position: static; margin-bottom: 2.2rem; }
+  /* 头像和姓名并排；联系方式横向排开 */
+  .zh-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+  .zh-profile__photo { grid-row: span 2; margin: 0; }
+  .zh-profile__photo { width: 4.4rem; height: 4.4rem; }
+  .zh-profile__name { align-self: end; }
+  .zh-profile__role { align-self: start; margin-top: .2rem; }
+  .zh-profile__facts,
+  .zh-profile__links { grid-column: 1 / -1; }
+  .zh-profile__links { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); column-gap: 1rem; }
+  .zh-footer__copy { margin-left: 0; }
+}
+@media screen and (max-width: 30em) {
+  /* 手机上姓名就在顶栏正下方，顶栏不再重复名字，只留导航；导航收紧一点 */
+  .zh-header__inner { padding: 0 .9rem; }
+  .zh-brand { display: none; }
+  .zh-nav__link { padding-left: .45rem; padding-right: .45rem; }
+  .zh-nav__link.is-active::after { left: .45rem; right: .45rem; }
+  .zh-layout { padding-left: .9rem; padding-right: .9rem; }
+  .zh-footer__inner { padding: 0 .9rem; --peek-w: 7rem; --peek-h: 6rem; }
+  .zh-peek { right: .9rem; }
+  .zh-peek__img--day { --img-w: 7rem; }
+  .zh-peek__img--night { --img-w: 5.3rem; }
+}
+
+/* 最窄的手机（约 340px 以下）：导航再收紧一点 */
+@media screen and (max-width: 21em) {
+  .zh-nav__link { padding-left: .35rem; padding-right: .35rem; }
+  .zh-nav__link.is-active::after { left: .35rem; right: .35rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: .001ms !important; }
+}
