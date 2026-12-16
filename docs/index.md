@@ -37,7 +37,7 @@ zh_nav:
       <p class="zh-row__meta">
         <span class="zh-row__label">Preprint 2026</span>
         <a href="https://github.com/BoneWise/food-decoding-fmri" target="_blank" rel="noopener noreferrer">Code</a>
-        <a href="https://github.com/BoneWise/food-decoding-fmri/blob/main/paper/main.pdf" target="_blank" rel="noopener noreferrer">Manuscript</a>
+        <a href="https://github.com/BoneWise/food-decoding-fmri/blob/latest-preprint/manuscript.pdf" target="_blank" rel="noopener noreferrer">Manuscript</a>
       </p>
     </li>
     <li>
